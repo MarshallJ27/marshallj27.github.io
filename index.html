@@ -1,309 +1,232 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Marshall</title>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Fragment+Mono&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marshall Johnson</title>
+<meta name="description" content="Marshall Johnson, engineer and data scientist in San Francisco. Senior member of technical staff at Salesforce.">
 <style>
-  :root {
-    --bg: #041414;
-    --ink: #faf8f0;
-    --ink-dim: rgba(250, 248, 240, 0.6);
-    --line: rgba(250, 248, 240, 0.12);
-    --teal: #18c4c3;
-    --orange: #f0783d;
-  }
-  html, body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Inter', system-ui, sans-serif;
-    font-weight: 300;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 48px 24px 120px; }
-  header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 32px; }
-  #logo {
-    font-family: 'Fragment Mono', ui-monospace, monospace;
-    font-size: 13px;
-    line-height: 1.15;
-    color: var(--orange);
-    margin: 0 0 18px;
-    white-space: pre;
-    letter-spacing: 0.05em;
-  }
-  #brand {
-    position: relative;
-    color: var(--teal);
-  }
-  .glyph {
-    position: absolute;
-    top: 0;
-    left: 0;
-    font: 12px 'Fragment Mono', ui-monospace, monospace;
-    white-space: pre;
-    will-change: transform;
-  }
-  #info {
-    margin-top: 36px;
-    font: 13px/1.9 'Fragment Mono', 'Geist Mono', ui-monospace, monospace;
-    color: var(--ink);
-  }
-  #info .k { color: var(--ink-dim); display: inline-block; width: 88px; }
-  #info .v { color: var(--ink); }
-  #info .accent { color: var(--teal); }
-  #info a { color: var(--orange); text-decoration: none; border-bottom: 1px solid transparent; }
-  #info a:hover { border-bottom-color: var(--orange); }
-  #info .row { display: block; }
+  /* registering the colours lets the theme fade instead of snapping */
+  @property --bg { syntax: '<color>'; inherits: true; initial-value: #fdfdfb; }
+  @property --ink { syntax: '<color>'; inherits: true; initial-value: #111; }
+  @property --dim { syntax: '<color>'; inherits: true; initial-value: rgba(17,17,17,.55); }
+  @property --faint { syntax: '<color>'; inherits: true; initial-value: rgba(17,17,17,.26); }
+  @property --bridge { syntax: '<color>'; inherits: true; initial-value: #c0362c; }
+  :root.ready { transition: --bridge .7s ease, --bg .7s ease, --ink .7s ease, --dim .7s ease, --faint .7s ease; }
+  @media (prefers-reduced-motion: reduce) { :root.ready { transition: none; } }
+  :root { --bg: #fdfdfb; --bridge: #c0362c; --ink: #111; --dim: rgba(17,17,17,.55); --faint: rgba(17,17,17,.26); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0b0b0b; --bridge: #dd4a33; --ink: #f2f2ee; --dim: rgba(242,242,238,.58); --faint: rgba(242,242,238,.27); } }
+  :root[data-theme="dark"] { --bg: #0b0b0b; --bridge: #dd4a33; --ink: #f2f2ee; --dim: rgba(242,242,238,.58); --faint: rgba(242,242,238,.27); }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; -webkit-font-smoothing: antialiased; }
+  pre { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; margin: 0; white-space: pre; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 32px 24px 120px; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  p { margin: 0; }
 
-  section { margin-top: 48px; }
-  section h2 {
-    font: 13px 'Fragment Mono', 'Geist Mono', monospace;
-    color: var(--ink-dim);
-    margin: 0 0 14px;
-    font-weight: 400;
-    cursor: pointer;
-    user-select: none;
-  }
-  section h2:hover { color: var(--teal); }
-  section h2 .caret {
-    display: inline-block;
-    width: 12px;
-    color: var(--ink-dim);
-    transition: transform 0.2s ease;
-  }
-  section.open h2 .caret { transform: rotate(90deg); color: var(--teal); }
-  section .body {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.32s ease;
-  }
-  section.open .body { max-height: var(--section-h, 1000px); }
-  #blog-section h2 { cursor: default; }
-  #blog-section h2 a {
-    color: var(--ink-dim);
-    text-decoration: none;
-    transition: color 0.15s;
-  }
-  #blog-section h2 a:hover { color: var(--orange); }
-  .log {
-    font: 13px/1.9 'Fragment Mono', 'Geist Mono', monospace;
-    color: var(--ink);
-  }
-  .log .entry { display: grid; grid-template-columns: 110px 1fr; gap: 16px; }
-  .log .when { color: var(--ink-dim); }
-  .log .what { color: var(--ink); }
-  .log .what .co { color: var(--teal); }
-  .log .note { color: var(--ink-dim); display: block; margin: 2px 0 6px; }
-  .log .entry {
-    cursor: pointer;
-    padding: 6px 0;
-    border-bottom: 1px solid transparent;
-  }
-  .log .entry:hover .what > .role-line { color: var(--teal); }
-  .log .caret { color: var(--ink-dim); display: inline-block; width: 12px; transition: transform 0.2s ease; }
-  .log .entry.open .caret { transform: rotate(90deg); color: var(--teal); }
-  .log .detail {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.28s ease;
-    color: var(--ink);
-    font-size: 12px;
-    line-height: 1.7;
-    padding-left: 14px;
-    border-left: 1px solid var(--line);
-    margin-left: 2px;
-  }
-  .log .detail-inner { padding: 8px 0 4px; color: var(--ink-dim); }
-  .log .entry.open .detail { max-height: var(--target-h, 200px); }
-  .log .empty {
-    color: var(--ink-dim);
-    font: 13px 'Fragment Mono', monospace;
-    padding: 4px 0;
-  }
+  .scene { position: relative; margin-top: 40px; }
+  #theme { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
+
+  #sky { font-size: 12px; line-height: 1.2; overflow: hidden; cursor: default; user-select: none; }
+  #sky .d { color: var(--dim); } #sky .f { color: var(--faint); } #sky .b { font-weight: 700; }
+  #sky .g { color: var(--bridge); } #sky .gf { color: var(--bridge); opacity: .45; }
+
+  h1 { font-size: 44px; line-height: 1.1; font-weight: 400; letter-spacing: -.015em; margin: 72px 0 16px; }
+  .lede { color: var(--dim); max-width: 30em; }
+
+  h2 { font: inherit; color: var(--dim); margin: 96px 0 28px; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  .t { font-size: 20px; line-height: 1.35; }
+  .m, .n { color: var(--dim); }
+  .story li { display: grid; grid-template-columns: 200px 1fr; gap: 32px; align-items: center; }
+  .story li + li { margin-top: 56px; }
+  .mark { font-size: 11px; line-height: 1.18; color: var(--ink); }
+  footer { margin-top: 120px; display: flex; gap: 24px; color: var(--dim); }
+  @media (max-width: 560px) { .story li { grid-template-columns: 1fr; gap: 16px; } h1 { font-size: 36px; } }
 </style>
 </head>
 <body>
-
 <div class="wrap">
-  <header>
-    <pre id="logo"> *
-  *
-   *</pre>
-    <div id="brand"></div>
-  </header>
 
-  <div id="info">
-    <span class="row"><span class="k">&gt; whoami</span><span class="v">marshall johnson</span></span>
-    <span class="row"><span class="k">&gt; role</span><span class="v">engineer &amp; data scientist</span></span>
-    <span class="row"><span class="k">&gt; company</span><span class="v">salesforce</span></span>
-    <span class="row"><span class="k">&gt; location</span><span class="v">sf bay area</span></span>
-    <span class="row"><span class="k">&gt; links</span><span class="v"><a href="https://www.linkedin.com/in/datamarsh/">linkedin</a></span></span>
+  <a class="me" href="#">Marshall Johnson</a>
+
+  <div class="scene">
+    <pre id="sky" aria-hidden="true"></pre>
+    <button id="theme" aria-label="Switch between light and dark"></button>
   </div>
 
-  <section id="blog-section">
-    <h2><a href="https://marsha-j8e.waldium.app/" target="_blank" rel="noopener">&gt; blog ↗</a></h2>
-  </section>
+  <h1>Marshall Johnson</h1>
+  <p class="lede">Engineer and data scientist in San Francisco. Senior member of technical staff at Salesforce.</p>
 
-  <section id="exp-section">
-    <h2>&gt; experience <span class="caret">›</span></h2>
-    <div class="body">
-    <div class="log" id="experience">
-      <div class="entry">
-        <span class="when">2026 — now</span>
-        <span class="what">
-          <span class="role-line"><span class="co">salesforce</span> · senior member of technical staff</span>
-          <span class="note">joined via the structured labs acquisition</span>
-        </span>
-      </div>
-      <div class="entry">
-        <span class="when">2026</span>
-        <span class="what">
-          <span class="role-line"><span class="co">waldium</span> · founding engineer</span>
-          <span class="note">sf bay area · on-site</span>
-        </span>
-      </div>
-      <div class="entry">
-        <span class="when">2024 — now</span>
-        <span class="what">
-          <span class="role-line"><span class="co">aitado</span> · co-founder</span>
-          <span class="note">specialized language models &amp; graph retrieval for education</span>
-        </span>
-      </div>
-      <div class="entry">
-        <span class="when">2022 — 2025</span>
-        <span class="what">
-          <span class="role-line"><span class="co">expedia group</span> · data scientist iii</span>
-          <span class="note">data science lead for ai checkout</span>
-        </span>
-      </div>
-      <div class="entry">
-        <span class="when">2021 — 2022</span>
-        <span class="what">
-          <span class="role-line"><span class="co">lakeshore learning</span> · data analyst ii</span>
-          <span class="note">built the experimentation program from scratch</span>
-        </span>
-      </div>
-      <div class="entry">
-        <span class="when">2020 — 2021</span>
-        <span class="what">
-          <span class="role-line"><span class="co">centerfield</span> · product analyst</span>
-          <span class="note">analytics across 5 major properties</span>
-        </span>
-      </div>
-    </div>
-    </div>
-  </section>
+
+  <h2 id="work">Work</h2>
+  <ol class="story">
+    <li>
+<pre class="mark">       .-""-.  .--.
+    .-'      ''    '-.
+  .'                  '.
+ (      salesforce      )
+  '.                  .'
+    '-.__.-.____.-.__.-'</pre>
+      <div><p class="t">Salesforce</p><p class="m">Senior member of technical staff, 2026 to now</p><p class="n">Joined through the Structured Labs acquisition.</p></div>
+    </li>
+    <li>
+<pre class="mark">         ####
+         ####
+     ####
+     ####
+ ####    ####
+ ####    ####
+     ####
+     ####
+ ####
+ ####</pre>
+      <div><p class="t">Structured Labs (YC S23)</p><p class="m">Founding AI engineer, 2026</p><p class="n">Acquired by Salesforce, June 2026.</p></div>
+    </li>
+    <li>
+<pre class="mark">  _.-''''-._  _.-''''-._
+ |          \/          |
+ |          ||          |
+ |          ||          |
+ |  _.-''-._||_.-''-._  |
+ '-'        ''        '-'</pre>
+      <div><p class="t">Aitado</p><p class="m">Co-founder, 2024 to 2025</p><p class="n">Built language models and search for education.</p></div>
+    </li>
+    <li>
+<pre class="mark">      #########
+          .####
+        .##' ##
+      .##'   ##
+     ##       '</pre>
+      <div><p class="t">Expedia Group</p><p class="m">Senior data scientist, 2022 to 2025</p><p class="n">Data science lead for AI checkout.</p></div>
+    </li>
+  </ol>
+
+  <footer><a href="https://www.linkedin.com/in/datamarsh/">LinkedIn</a><a href="https://github.com/MarshallJ27">GitHub</a></footer>
 </div>
 
-<script type="module">
-import { prepareWithSegments, prepare, layout } from 'https://esm.sh/@chenglou/pretext'
+<script>
 
-const FONT = '12px "Fragment Mono", ui-monospace, monospace'
-const LINE_HEIGHT = 14
-
-const BANNER = [
-  ' __  __                _           _ _ ',
-  '|  \\/  | __ _ _ __ ___| |__   __ _| | |',
-  '| |\\/| |/ _` | \'__/ __| \'_ \\ / _` | | |',
-  '| |  | | (_| | |  \\__ \\ | | | (_| | | |',
-  '|_|  |_|\\__,_|_|  |___/_| |_|\\__,_|_|_|',
-]
-
-const brand = document.getElementById('brand')
-
-async function render() {
-  if (document.fonts && document.fonts.load) {
-    try { await document.fonts.load(FONT, 'M') } catch {}
-    try { await document.fonts.ready } catch {}
+// ---- the sky over the golden gate ----
+const pre = document.getElementById('sky'), tally = { textContent: '' }, themeBtn = document.getElementById('theme');
+let SUNX = 60; const root = document.documentElement;
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+try { const saved = localStorage.getItem('theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+themeBtn.onclick = () => { const next = isDark() ? 'light' : 'dark'; root.dataset.theme = next; try { localStorage.setItem('theme', next); } catch (e) {} };
+const H = 17, SKY = 10, TOP = 3, DECK = 12, SHORE = 14;
+let W = 80, c, k;
+const esc = ch => ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch;
+function put(x, y, s, cls = '') {
+  x = Math.round(x); y = Math.round(y);
+  if (y < 0 || y >= H) return;
+  for (let i = 0; i < s.length; i++) { const xx = x + i; if (xx < 0 || xx >= W || s[i] === ' ') continue; c[y * W + xx] = s[i]; k[y * W + xx] = cls; }
+}
+function flush() {
+  let out = '';
+  for (let y = 0; y < H; y++) {
+    let cur = '';
+    for (let x = 0; x < W; x++) { const q = k[y * W + x]; if (q !== cur) { if (cur) out += '</span>'; if (q) out += '<span class="' + q + '">'; cur = q; } out += esc(c[y * W + x]); }
+    if (cur) out += '</span>'; out += '\n';
   }
-
-  const prepared = prepareWithSegments('M', FONT)
-  const cellW = (prepared.widths && prepared.widths[0]) || 7.2
-
-  let maxCols = 0
-  for (let li = 0; li < BANNER.length; li++) {
-    const line = BANNER[li]
-    if (line.length > maxCols) maxCols = line.length
-    for (let ci = 0; ci < line.length; ci++) {
-      const ch = line[ci]
-      if (ch === ' ') continue
-      const el = document.createElement('span')
-      el.className = 'glyph'
-      el.textContent = ch
-      el.style.transform = `translate(${ci * cellW}px, ${li * LINE_HEIGHT}px)`
-      brand.appendChild(el)
-    }
+  pre.innerHTML = out;
+}
+// an edge drawn with _ . - ' by how high it sits inside its cell
+const edge = v => { const up = 1 - (v - Math.floor(v)); return up < .25 ? '_' : up < .5 ? '.' : up < .75 ? '-' : "'"; };
+function measure() {
+  const probe = document.createElement('span'); probe.textContent = 'MMMMMMMMMM'; pre.appendChild(probe);
+  const cw = probe.getBoundingClientRect().width / 10 || 7.8; probe.remove();
+  const lh = parseFloat(getComputedStyle(pre).lineHeight) || 14.4;
+  SUNX = W - 7;
+  Object.assign(themeBtn.style, { left: (SUNX - 1) * cw + 'px', top: -lh / 2 + 'px', width: 7 * cw + 'px', height: 4 * lh + 'px' });
+  W = Math.max(30, Math.floor(pre.clientWidth / cw));
+  c = new Array(W * H); k = new Array(W * H);
+}
+function scene(t) {
+  const x1 = Math.round(W * .27), x2 = Math.round(W * .71), city = W >= 62;
+  // marin headland on the left
+  for (let x = 0; x < x1 - 3; x++) {
+    const v = 8.6 + x * (5.2 / (x1 - 3)) + .5 * Math.sin(x * .5);
+    if (v >= SHORE) break;
+    put(x, Math.floor(v), edge(v), 'd');
+    for (let y = Math.floor(v) + 1; y < SHORE; y++) if ((x * 7 + y * 13) % 5 === 0) put(x, y, '.', 'f');
   }
-  brand.style.width = (maxCols * cellW) + 'px'
-  brand.style.height = (BANNER.length * LINE_HEIGHT) + 'px'
+  // the city on the right
+  if (city) {
+    const B = [[-19, 3, 2], [-16, 3, 4], [-6, 3, 5], [-3, 3, 3]];
+    for (const [dx, w, h] of B) { const x = W + dx; put(x, SHORE - h - 1, '_'.repeat(w), 'f'); for (let y = SHORE - h; y < SHORE; y++) { put(x - 1, y, '|', 'f'); put(x + w, y, '|', 'f'); if (y % 2) put(x + 1, y, '.', 'f'); } }
+    const px = W - 22; for (let i = 0; i < 9; i++) { const half = Math.floor(i / 3); put(px - half - 1, SHORE - 9 + i, '/', 'f'); put(px + half, SHORE - 9 + i, '\\', 'f'); }   // the pyramid
+    const sx = W - 12; put(sx, SHORE - 11, '.--.', 'd'); for (let y = SHORE - 10; y < SHORE; y++) { put(sx, y, '|', 'd'); put(sx + 3, y, '|', 'd'); if (y % 2 === 0) put(sx + 1, y, '::', 'f'); }   // the tall one
+  }
+  // water
+  for (let y = SHORE; y < H; y++) for (let x = 0; x < W; x++) if ((x + y * 5 + Math.floor(t * 1.3)) % 9 === 0) put(x, y, '~', 'f');
+  // cables and suspenders
+  const mid = (x1 + x2) / 2, half = (x2 - x1) / 2;
+  for (let x = 0; x < W; x++) {
+    let v;
+    if (x >= x1 && x <= x2) { const u = (x - mid) / half; v = (DECK - .7) - (DECK - .7 - TOP) * u * u; }
+    else { const u = x < x1 ? (x1 - x) / x1 : (x - x2) / (W - 1 - x2); v = TOP + (DECK - .5 - TOP) * Math.pow(Math.min(1, u), .82); }
+    const row = Math.floor(v);
+    put(x, row, edge(v), 'g');
+    if (x % 3 === 0) for (let y = row + 1; y < DECK; y++) put(x, y, '|', 'gf');
+  }
+  // deck and towers
+  put(0, DECK, '='.repeat(W), 'g');
+  for (const x of [x1, x2]) {
+    put(x - 1, TOP - 1, '.-.', 'g');
+    for (let y = TOP; y < H - 1; y++) put(x - 1, y, (y - TOP) % 3 === 0 ? '|=|' : '| |', 'g');
+    for (let y = TOP; y < H - 1; y++) { c[y * W + x] = (y - TOP) % 3 === 0 ? '=' : ' '; }
+    put(x - 2, H - 1, '[___]', 'g');
+  }
+  // the sun by day, the moon by night; it is also the light and dark switch
+  (isDark() ? [' ,-', '(', " `-"] : [' \\|/', '- o -', ' /|\\']).forEach((row, i) => put(SUNX, i, row, 'd'));
+  // fog
+  const FOG = ['--  ~~~ ---   ~~  -', '~~ ---  -   ~~~', '-  ~~~~  --  ~'];
+  FOG.forEach((s, i) => { const span = W + 30, x = ((t * (.9 + i * .35) + i * 37) % span) - 22; put(x, 6 + i * 2 - (i === 2 ? 1 : 0), s, 'f'); });
 }
 
-render()
-
-// --- experience dropdowns: pretext-measured heights ---
-const DETAIL_FONT = '12px "Fragment Mono", ui-monospace, monospace'
-const DETAIL_LINE_HEIGHT = 20.4 // 12px * 1.7
-
-function measureDetails() {
-  const entries = document.querySelectorAll('#experience .entry')
-  for (const entry of entries) {
-    const detail = entry.querySelector('.detail')
-    const inner = entry.querySelector('.detail-inner')
-    if (!detail || !inner) continue
-    const text = inner.textContent.trim()
-    const w = detail.clientWidth - 14
-    if (w <= 0) continue
-    const prepared = prepare(text, DETAIL_FONT)
-    const { height } = layout(prepared, w, DETAIL_LINE_HEIGHT)
-    detail.style.setProperty('--target-h', (height + 12) + 'px')
-  }
+const mk = (x, y) => ({ x, y, vx: 0, vy: 0 });
+const a = mk(14, 3), b = mk(50, 5);
+let it = 0, tags = 0, cool = 0, mouse = null;
+function step(d, tx, ty, dt, kk, cc) { d.vx += (kk * (tx - d.x) - cc * d.vx) * dt; d.vy += (kk * (ty - d.y) - cc * d.vy) * dt; d.x += d.vx * dt; d.y += d.vy * dt; }
+function drone(d, t, isIt, lean) {
+  const v = lean === undefined ? d.vx : lean, o = isIt ? 'O' : 'o', r = isIt ? '=' : ((Math.floor(t * 9) % 2) ? '-' : '~');
+  const s = v > 2.5 ? '¯' + o + '_' : v < -2.5 ? '_' + o + '¯' : r + o + r;
+  for (let i = -1; i <= 1; i++) { const xx = Math.round(d.x) + i, yy = Math.round(d.y); if (xx >= 0 && xx < W && yy >= 0 && yy < H) c[yy * W + xx] = ' '; }
+  put(d.x - 1, d.y, s, isIt ? 'b' : '');
 }
+pre.addEventListener('pointermove', e => { const r = pre.getBoundingClientRect(); mouse = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; });
+pre.addEventListener('pointerleave', () => { mouse = null; });
 
-function measureSection() {
-  const section = document.getElementById('exp-section')
-  const log = document.getElementById('experience')
-  if (!section || !log) return
-  // Sum each entry's collapsed height + any open detail target.
-  let total = 0
-  for (const entry of log.querySelectorAll('.entry')) {
-    total += entry.getBoundingClientRect().height
-    if (entry.classList.contains('open')) {
-      const detail = entry.querySelector('.detail')
-      const targetH = parseFloat(getComputedStyle(detail).getPropertyValue('--target-h')) || 0
-      // entry height already includes 0 for the detail; add its target.
-      total += targetH
-    }
-  }
-  section.style.setProperty('--section-h', (total + 24) + 'px')
+const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last = 0;
+function frame(ms) {
+  const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t;
+  c.fill(' '); k.fill('');
+  scene(t);
+
+  // tag
+  const ds = [a, b], ch = ds[it], ev = ds[1 - it];
+  cool -= dt;
+  const dx = ev.x - ch.x, dy = ev.y - ch.y, dist = Math.hypot(dx, dy * 2) + .01;
+  let wx = W / 2 + (W / 2 - 5) * Math.sin(t * .53), wy = 5 + 4.2 * Math.sin(t * .97);
+  if (dist < 18) { wx += dx / dist * 12; wy += dy / dist * 5; }
+  for (const d of ds) if (mouse) { const mx = d.x - mouse.x, my = (d.y - mouse.y) * 2, q = mx * mx + my * my; if (q < 60) { const l = Math.sqrt(q) + .01; d.vx += mx / l * 70 * dt; d.vy += my / l * 35 * dt; } }
+  step(ev, Math.max(3, Math.min(W - 4, wx)), Math.max(2, Math.min(SKY, wy)), dt, 6.5, 3.4);
+  if (cool <= 0) step(ch, ev.x + ev.vx * .35, ev.y + ev.vy * .35, dt, 6.2, 2.4); else step(ch, ch.x, ch.y, dt, 1, 4);
+  for (const d of ds) d.y = Math.max(2, Math.min(SKY, d.y));
+  if (dist < 2.4 && cool <= 0) { it = 1 - it; tags++; cool = 2.2; tally.textContent = 'tags ' + String(tags).padStart(2, '0'); }
+  drone(a, t, it === 0); drone(b, t, it === 1);
+  if (cool > 1.6) put(ds[it].x - 1, ds[it].y - 1, 'tag', 'b');
+  flush();
+  if (!still) requestAnimationFrame(frame);
 }
-
-async function initExperience() {
-  if (document.fonts && document.fonts.load) {
-    try { await document.fonts.load(DETAIL_FONT, 'M') } catch {}
-    try { await document.fonts.ready } catch {}
-  }
-  // Experience section: temporarily open to measure, then close.
-  const section = document.getElementById('exp-section')
-  section.classList.add('open')
-  measureDetails()
-  measureSection()
-  // Disable transition for the initial close so it doesn't animate on load.
-  const body = section.querySelector('.body')
-  const prev = body.style.transition
-  body.style.transition = 'none'
-  section.classList.remove('open')
-  // Force reflow then restore transition.
-  void body.offsetHeight
-  body.style.transition = prev
-  window.addEventListener('resize', () => { measureDetails(); measureSection() })
-
-  section.querySelector('h2').addEventListener('click', () => {
-    section.classList.toggle('open')
-  })
-}
-initExperience()
+measure();
+requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('ready')));
+new ResizeObserver(measure).observe(pre);
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
