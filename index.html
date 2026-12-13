@@ -45,6 +45,23 @@
   .story li + li { margin-top: 56px; }
   .mark { font-size: 11px; line-height: 1.18; color: var(--ink); }
   footer { margin-top: 120px; display: flex; gap: 24px; color: var(--dim); }
+  /* film: a video with no player. Its small lettering lands at the body size (17px) when the film is 907px wide.
+     A video never decodes to exactly the page's colour (dark came back 9,11,10 against 11,11,11), so each render
+     is blended with the page: lighten in dark, darken in light. The background then IS the page's, to the pixel.
+     Nothing on .film may make a stacking context (no transform, mask, filter, z-index) or the blend stops at it. */
+  .film { --w: min(907px, 100vw - 48px); position: relative; aspect-ratio: 16 / 9; width: var(--w); margin: 28px 0 0 calc(50% - var(--w) / 2); cursor: pointer; }
+  .film video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .7s ease; }
+  .film video[data-theme="dark"] { mix-blend-mode: lighten; }
+  .film video[data-theme="light"] { mix-blend-mode: darken; }
+  .film video.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .film video { transition: none; } }
+  .filmbar { display: flex; gap: 20px; align-items: baseline; color: var(--dim); margin: 14px 0 64px; }
+  .filmbar button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .filmbar button:hover { color: var(--ink); }
+  .filmbar .line { flex: 1; height: 1px; background: var(--faint); position: relative; align-self: center; cursor: pointer; }
+  .filmbar .line i { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--ink); }
+  .filmbar .when { font-variant-numeric: tabular-nums; }
+  .films .m { margin-bottom: 4px; }
   @media (max-width: 560px) { .story li { grid-template-columns: 1fr; gap: 16px; } h1 { font-size: 36px; } }
 </style>
 </head>
@@ -104,6 +121,29 @@
       <div><p class="t">Expedia Group</p><p class="m">Senior data scientist, 2022 to 2025</p><p class="n">Data science lead for AI checkout.</p></div>
     </li>
   </ol>
+
+  <h2 id="films">Films</h2>
+  <div class="films">
+  <p class="t">How the game works</p>
+  <p class="m">Mystery Stock Market: seven made-up companies, rules with most of their words blank, and players free to lie. 2:16.</p>
+  <div class="film" aria-label="Film: How the game works">
+    <video data-theme="dark" src="media/ep39-site-dark.mp4" muted playsinline preload="metadata"></video>
+    <video data-theme="light" src="media/ep39-site-light.mp4" muted playsinline preload="metadata"></video>
+  </div>
+  <div class="filmbar"><button class="fplay">play</button><button class="fsound">with sound</button><span class="line"><i></i></span><span class="when">0:00</span></div>
+
+  <p class="t">Six models, one match</p>
+  <p class="m">One recorded match between six language models, and what each one did. 3:29.</p>
+  <div class="film" aria-label="Film: Six models, one match">
+    <video data-theme="dark" src="media/ep40-site-dark.mp4" muted playsinline preload="metadata"></video>
+    <video data-theme="light" src="media/ep40-site-light.mp4" muted playsinline preload="metadata"></video>
+  </div>
+  <div class="filmbar"><button class="fplay">play</button><button class="fsound">with sound</button><span class="line"><i></i></span><span class="when">0:00</span></div>
+  </div>
+
+  <h2 id="writing">Writing</h2>
+  <p class="t"><a href="six-models-one-market/">Six models walk into a stock market</a></p>
+  <p class="m">A game with hidden rules, and what it shows about how models play.</p>
 
   <footer><a href="https://www.linkedin.com/in/datamarsh/">LinkedIn</a><a href="https://github.com/MarshallJ27">GitHub</a></footer>
 </div>
@@ -227,6 +267,39 @@ measure();
 requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('ready')));
 new ResizeObserver(measure).observe(pre);
 requestAnimationFrame(frame);
+
+// each film: two renders (dark, light), one shown, blended with the page; no player. Only one film plays at a time.
+const films = [];
+document.querySelectorAll('.film').forEach(box => {
+  const bar = box.nextElementSibling, vids = [...box.querySelectorAll('video')], byTheme = Object.fromEntries(vids.map(v => [v.dataset.theme, v]));
+  const play = bar.querySelector('.fplay'), sound = bar.querySelector('.fsound'), line = bar.querySelector('.line'), when = bar.querySelector('.when');
+  const f = { cur: null, wanted: false, muted: true, inView: false };
+  const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const paint = () => {
+    play.textContent = f.wanted ? 'pause' : 'play'; sound.textContent = f.muted ? 'with sound' : 'sound off';
+    if (f.cur && f.cur.duration) { line.firstElementChild.style.width = (100 * f.cur.currentTime / f.cur.duration) + '%'; when.textContent = fmt(f.cur.currentTime) + ' / ' + fmt(f.cur.duration); }
+  };
+  f.run = () => { if (!f.cur) return; f.wanted && f.inView ? f.cur.play().catch(() => {}) : f.cur.pause(); paint(); };
+  f.stop = () => { f.wanted = false; f.run(); };
+  f.show = () => {
+    const next = byTheme[isDark() ? 'dark' : 'light']; if (next === f.cur) return;
+    const t = f.cur ? f.cur.currentTime : 0;
+    if (f.cur) { f.cur.pause(); f.cur.classList.remove('on'); }
+    f.cur = next; next.classList.add('on'); next.muted = f.muted;
+    const go = () => { try { next.currentTime = t; } catch (e) {} f.run(); };
+    next.readyState >= 1 ? go() : next.addEventListener('loadedmetadata', go, { once: true });
+  };
+  const start = () => { films.forEach(o => { if (o !== f) o.stop(); }); f.wanted = true; f.run(); };
+  const toggle = () => f.wanted ? f.stop() : start();
+  box.onclick = toggle; play.onclick = toggle;
+  sound.onclick = () => { f.muted = !f.muted; vids.forEach(v => v.muted = f.muted); if (!f.muted && f.cur) { f.cur.currentTime = 0; start(); } else f.run(); };
+  line.onclick = e => { if (f.cur && f.cur.duration) { const r = line.getBoundingClientRect(); f.cur.currentTime = f.cur.duration * (e.clientX - r.left) / r.width; paint(); } };
+  vids.forEach(v => { v.addEventListener('timeupdate', paint); v.addEventListener('ended', () => { f.wanted = false; paint(); }); v.addEventListener('loadedmetadata', paint); });
+  new IntersectionObserver(es => { f.inView = es[0].isIntersecting; if (f.inView && !still && f.muted && f.cur && f.cur.currentTime === 0 && !films.some(o => o.wanted)) f.wanted = true; f.run(); }, { threshold: 0.5 }).observe(box);
+  films.push(f); f.show(); paint();
+});
+new MutationObserver(() => films.forEach(f => f.show())).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => films.forEach(f => f.show()));
 </script>
 </body>
 </html>
